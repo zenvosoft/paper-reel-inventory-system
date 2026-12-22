@@ -1,0 +1,27 @@
+{{define "history"}}
+<section class="card"><h2>History</h2>
+{{if .}}<ul class="history">{{range .}}<li><span class="hint">{{datetime .CreatedAt}}</span> <strong>{{.Actor}}</strong> {{.Action}}{{if .Detail}}: {{.Detail}}{{end}}</li>{{end}}</ul>
+{{else}}<p class="empty">Nothing recorded yet.</p>{{end}}</section>
+{{end}}
+
+{{define "marks"}}{{badge .StatusKind .StatusText}}{{if .Stub}} {{badge "bad" "Stub"}}{{end}}{{if .Retest}} {{badge "warn" "Check again"}}{{end}}{{if and .JobID (eq .Status "stock")}} {{badge "info" .Job.Number}}{{end}}{{end}}
+
+{{define "reelrows"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Reel</th><th>Supplier's number</th><th>Grade</th><th class="num">Width mm</th><th class="num">Net kg</th><th class="num">Metres</th><th>Left</th><th>Place</th><th>Status</th><th class="num">Age</th></tr></thead>
+<tbody>{{range .}}<tr>
+<td><a href="/reels/{{.ID}}">{{.Number}}</a></td><td>{{.SupplierNo}}</td><td>{{.Grade.Code}} <span class="hint">{{num .Grade.GSM}} g/m²</span></td><td class="num">{{.Width}}</td>
+<td class="num">{{if .Estimated}}<span title="Not measured on the scale">≈ </span>{{end}}{{printf "%.1f" .Net}}</td><td class="num">{{printf "%.0f" .Metres}}</td>
+<td><span class="level"><span style="width:{{printf "%.0f" .LeftPct}}%"></span></span></td><td>{{.Place}}</td><td>{{template "marks" .}}</td><td class="num">{{.AgeDays}} d</td>
+</tr>{{else}}<tr><td colspan="10" class="empty">No reels found.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "runrows"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Time</th><th>Reel</th><th>Machine</th><th>Job</th><th class="num">Before kg</th><th class="num">After kg</th><th class="num">Removed kg</th><th class="num">Used kg</th><th class="num">Counter m</th><th class="num">Difference</th><th>Rest found by</th></tr></thead>
+<tbody>{{range .}}<tr><td>{{datetime .CreatedAt}}</td><td><a href="/reels/{{.ReelID}}">{{.Reel.Number}}</a></td><td>{{.Machine.Code}}</td><td>{{if .JobID}}<a href="/jobs/{{.JobID}}">{{.Job.Number}}</a>{{end}}</td>
+<td class="num">{{printf "%.1f" .StartKg}}</td>{{if .Open}}<td colspan="6">{{badge "info" "On the machine"}}</td>{{else}}<td class="num">{{printf "%.1f" .EndKg}}</td><td class="num">{{printf "%.1f" .StripKg}}</td><td class="num">{{printf "%.1f" .UsedKg}}</td>
+<td class="num">{{if .Run.Metres}}{{printf "%.0f" .Run.Metres}}{{end}}</td><td class="num">{{if and .Expected (ne .Method "metres")}}{{if .Odd}}<span class="bad-text">{{printf "%+.1f" .Variance}}%</span>{{else}}{{printf "%+.1f" .Variance}}%{{end}}{{end}}</td><td>{{.MethodText}}</td>{{end}}</tr>
+{{else}}<tr><td colspan="11" class="empty">No runs yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Used = before − after − removed layers. Difference compares it with the counter: metres × width × g/m².</p>
+{{end}}

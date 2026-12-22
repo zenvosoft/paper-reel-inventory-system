@@ -1,0 +1,3 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1><form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}<div class="form-grid">{{input .D.F "code" "Code on the bay" "text" "required" "maxlength=20"}}{{input .D.F "zone" "Zone, counted together" "text" "required" "maxlength=30"}}{{input .D.F "capacity" "Capacity in reels (0 = no limit)" "number" "min=0"}}</div>{{if not .D.New}}{{checkbox .D.F "active" "In use"}}{{end}}<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>
+{{end}}

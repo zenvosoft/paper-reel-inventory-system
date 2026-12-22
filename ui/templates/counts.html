@@ -1,0 +1,5 @@
+{{define "content"}}
+<h1>Stock counts</h1>
+{{if can $ "operator"}}<section class="card"><h2>Start a count</h2><form class="inline" method="post" action="/counts">{{csrf $}}<div class="field"><label for="zone">Zone</label><select id="zone" name="zone"><option value="">Whole store</option>{{range .D.Zones}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></div><button type="submit">Start</button></form></section>{{end}}
+<div class="table-wrap"><table><thead><tr><th>Count</th><th>Started</th><th>By</th><th class="num">Scanned</th><th class="num">Corrected</th><th class="num">Missing</th><th>Status</th></tr></thead><tbody>{{range .D.Rows}}<tr><td><a href="/counts/{{.ID}}">{{.Title}}</a></td><td>{{datetime .CreatedAt}}</td><td>{{.By}}</td><td class="num">{{.Seen}}</td><td class="num">{{.Findings}}</td><td class="num">{{if not .Open}}{{.Lost}}{{end}}</td><td>{{if .Open}}{{badge "info" "Open"}}{{else}}{{badge "good" "Closed"}}{{end}}</td></tr>{{else}}<tr><td colspan="7" class="empty">No counts yet.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+{{end}}

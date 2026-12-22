@@ -1,0 +1,25 @@
+{{define "content"}}
+<div class="page-head"><h1>Dashboard</h1><div class="actions"><form class="inline" method="get" action="/reels/find"><input name="reel" aria-label="Reel number" placeholder="Scan or type a reel" required maxlength="40"><button type="submit">Find</button></form></div></div>
+{{if .D.Setup}}<section class="card"><h2>Start here</h2><p>1. <a href="/grades">Add the paper grades</a>. 2. <a href="/suppliers">Suppliers</a>. 3. <a href="/locations">Locations</a> in the store. 4. <a href="/machines">Machines</a>. 5. <a href="/deliveries">Take in a delivery</a>.</p></section>{{end}}
+<div id="live" data-refresh="60">
+<div class="stats">
+  <div class="stat"><strong>{{printf "%.1f" .D.Tonnes}} t</strong><span>usable paper, all reels worth {{printf "%.0f" .D.Value}} {{.D.Settings.Currency}}</span></div>
+  <div class="stat"><strong>{{.D.PartReels}}</strong><span>part used reels with {{printf "%.0f" .D.PartKg}} kg</span></div>
+  <div class="stat{{if .D.Stubs}} warn{{end}}"><strong>{{len .D.Stubs}}</strong><span>stubs below {{num .D.Settings.StubKg}} kg</span></div>
+  <div class="stat{{if .D.Loose}} warn{{end}}"><strong>{{.D.Loose}}</strong><span>reels not put away</span></div>
+  <div class="stat{{if .D.Lost}} bad{{end}}"><strong>{{len .D.Lost}}</strong><span>reels missing</span></div>
+  <div class="stat{{if .D.Holds}} warn{{end}}"><strong>{{.D.Holds}}</strong><span>on hold, {{.D.Retest}} to be checked again</span></div>
+</div>
+<h2>On the machines</h2>
+<div class="table-wrap"><table><thead><tr><th>Machine</th><th>Reels</th><th class="num">Free stands</th></tr></thead><tbody>{{range .D.Boards}}<tr><td>{{.Label}}</td><td>{{range .Reels}}<a href="/reels/{{.ID}}">{{.Number}}</a> <span class="hint">{{.Grade.Code}}, {{.Width}} mm, {{printf "%.0f" .Net}} kg{{if .JobID}}, job {{.Job.Number}}{{end}}</span><br>{{else}}<span class="hint">Empty</span>{{end}}</td><td class="num">{{.Free}}</td></tr>{{else}}<tr><td colspan="3" class="empty">No machines yet.</td></tr>{{end}}</tbody></table></div>
+</div>
+<h2>Jobs without enough paper reserved</h2>
+<div class="table-wrap"><table><thead><tr><th>Job</th><th>Date</th><th>Grade</th><th class="num">Width mm</th><th class="num">Still to reserve</th></tr></thead><tbody>{{range .D.Jobs}}<tr><td><a href="/jobs/{{.ID}}">{{.Number}}</a> {{.Customer}}</td><td>{{date .Due}}{{if .Late}} {{badge "bad" "Late"}}{{end}}</td><td>{{.Grade.Label}}</td><td class="num">{{.Width}}</td><td class="num">{{printf "%.0f" .Open}} m</td></tr>{{else}}<tr><td colspan="5" class="empty">Every open job has its paper.</td></tr>{{end}}</tbody></table></div>
+<div class="grid two">
+<section class="card"><h2>Free stock by grade</h2>{{range .D.Grades}}<p><a href="/reels?grade={{.Grade.ID}}">{{.Grade.Label}}</a>: {{printf "%.0f" .Free}} kg{{if .PerDay}}, about {{printf "%.0f" .Days}} days{{end}}{{if .Low}} {{badge "bad" (printf "Below %.0f kg" .Grade.MinKg)}}{{end}}</p>{{else}}<p class="empty">No grades yet.</p>{{end}}</section>
+{{if .D.Odd}}<section class="card"><h2>Check these readings</h2><p class="hint">Runs of the last 7 days that differ from the counter by more than {{num .D.Settings.VariancePc}}%.</p><ul>{{range .D.Odd}}<li><a href="/reels/{{.ReelID}}">{{.Reel.Number}}</a> on {{.Machine.Code}}: {{printf "%+.1f" .Variance}}%, {{date .EndedAt}}</li>{{end}}</ul></section>{{end}}
+{{if .D.Lost}}<section class="card"><h2>Missing reels</h2><ul>{{range .D.Lost}}<li><a href="/reels/{{.ID}}">{{.Number}}</a> {{.Grade.Code}} {{.Width}} mm, {{printf "%.0f" .Net}} kg, last at {{.Place}}</li>{{end}}</ul></section>{{end}}
+{{if .D.Stubs}}<section class="card"><h2>Stubs to clear away</h2><ul>{{range .D.Stubs}}<li><a href="/reels/{{.ID}}">{{.Number}}</a> {{.Grade.Code}} {{.Width}} mm, {{printf "%.1f" .Net}} kg, {{.Place}}</li>{{end}}</ul></section>{{end}}
+{{if .D.Open}}<section class="card"><h2>Open deliveries</h2><ul>{{range .D.Open}}<li><a href="/deliveries/{{.ID}}">{{.Supplier.Name}} {{.Note}}</a>: {{.Reels}} reels, {{.Unweighed}} not weighed</li>{{end}}</ul></section>{{end}}
+</div>
+{{end}}

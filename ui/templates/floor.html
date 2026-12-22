@@ -1,0 +1,7 @@
+{{define "content"}}
+<h1>Machines</h1>
+{{if can $ "operator"}}<section class="card scan"><h2>Mount a reel</h2><form method="post" action="/floor/mount">{{csrf $}}{{formerror .D.F}}<div class="form-grid">{{input .D.F "reel" "Reel, scanned or typed" "text" "required" "maxlength=40" "autocomplete=off"}}{{choose .D.F "machine_id" "Machine" .D.Opt.machine "required"}}{{choose .D.F "job_id" "Job (empty: as reserved, or none)" .D.Opt.job}}</div><button class="big" type="submit">Mount</button></form></section>{{end}}
+<div id="stands" data-refresh="30">{{range .D.Boards}}{{$b := .}}<section class="card"><h2>{{.Label}} <span class="hint">up to {{.MaxWidth}} mm</span></h2><div class="stands">
+{{range .Reels}}{{$run := index $b.Runs .ID}}<div class="stand"><strong><a href="/reels/{{.ID}}">{{.Number}}</a></strong><p>{{.Grade.Code}}, {{.Width}} mm</p><p>{{printf "%.0f" .Net}} kg, {{printf "%.0f" .Metres}} m when mounted</p><p class="hint">{{if .JobID}}Job {{.Job.Number}}, {{end}}since {{datetime $run.CreatedAt}}</p>{{if can $ "operator"}}<a class="button" href="/reels/{{.ID}}/off">Take off</a>{{end}}</div>{{end}}
+{{if .Free}}<div class="stand free">{{.Free}} free stand(s)</div>{{end}}</div></section>{{else}}<p class="empty">No machines yet. A supervisor adds them in the machine list.</p>{{end}}</div>
+{{end}}

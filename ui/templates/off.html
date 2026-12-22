@@ -1,0 +1,8 @@
+{{define "content"}}{{$r := .D.X}}
+<section class="card"><h1>{{.D.Title}}</h1>
+<dl class="facts"><dt>Reel</dt><dd>{{$r.Grade.Label}}, {{$r.Width}} mm, on {{$r.Machine.Code}}</dd><dt>When mounted</dt><dd>{{printf "%.1f" $r.Net}} kg net, {{printf "%.1f" $r.Gross}} kg with core, {{printf "%.0f" $r.Metres}} m</dd><dt>Core</dt><dd>{{num $r.CoreKg}} kg{{if $r.CoreMM}}, {{num $r.CoreMM}} mm{{end}}{{if $r.RefMM}}. The diameter was {{num $r.RefMM}} mm at {{printf "%.1f" $r.RefKg}} kg{{end}}</dd></dl><br>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}<div class="form-grid">
+{{choose .D.F "method" "How is the rest found?" .D.Opt.method "required"}}{{input .D.F "gross" "Scale reading in kg, with core" "number" "min=0" "step=any"}}{{input .D.F "diameter" "Or: outer diameter in mm" "number" "min=0" "step=any"}}{{input .D.F "metres" "Metres on the machine counter" "number" "min=0" "step=any"}}{{input .D.F "strip_kg" "Damaged layers removed, in kg" "number" "min=0" "step=any"}}{{choose .D.F "location_id" "The rest goes to" .D.Opt.location}}
+</div><p class="hint">Enter the counter in any case if you have it: used paper is then compared with the metres. The rest from the diameter is an estimate: weight at the first diameter × (diameter² − core²) ÷ (first diameter² − core²).</p>
+<div class="actions"><button class="big" type="submit">Take off</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>
+{{end}}

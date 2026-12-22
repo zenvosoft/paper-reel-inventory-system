@@ -1,0 +1,7 @@
+{{define "content"}}{{$r := .D}}
+<div class="page-head no-print"><h1>Reel label</h1><div class="actions"><button type="button" data-print>Print</button><a class="button ghost" href="/reels/{{$r.ID}}">Back to the reel</a></div></div>
+<div class="label"><div class="big-number">{{$r.Number}}</div>
+<svg viewBox="0 0 {{$r.Bars128}} 50" preserveAspectRatio="none" role="img" aria-label="Barcode {{$r.Number}}">{{range $r.Bars}}<rect x="{{.X}}" y="0" width="{{.W}}" height="50"/>{{end}}</svg>
+<dl><dt>Grade</dt><dd>{{$r.Grade.Code}} {{$r.Grade.Name}}</dd><dt>Basis weight</dt><dd>{{num $r.Grade.GSM}} g/m²</dd><dt>Width</dt><dd>{{$r.ReelRow.Width}} mm</dd><dt>Net / gross</dt><dd>{{printf "%.1f" $r.Net}} / {{printf "%.1f" $r.Gross}} kg{{if $r.Estimated}} (not weighed){{end}}</dd><dt>Metres</dt><dd>{{printf "%.0f" $r.ReelRow.Metres}} m</dd><dt>Supplier's number</dt><dd>{{$r.SupplierNo}}</dd><dt>Received</dt><dd>{{date $r.ReceivedAt}}</dd>{{if $r.JobID}}<dt>Job</dt><dd>{{$r.Job.Number}}</dd>{{end}}<dt>Printed</dt><dd>{{date $r.Printed}}</dd></dl></div>
+<p class="hint no-print">Print a new label after each use, so that the weight on the reel is the current one. The barcode is Code 128. Test it with your scanner and printer.</p>
+{{end}}

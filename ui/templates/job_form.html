@@ -1,0 +1,5 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1><form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}<div class="form-grid">
+{{input .D.F "number" "Job number" "text" "required" "maxlength=30"}}{{input .D.F "customer" "Customer" "text" "maxlength=100"}}{{choose .D.F "grade_id" "Paper grade" .D.Opt.grade "required"}}{{input .D.F "width" "Web width in mm" "number" "required" "min=10"}}{{input .D.F "metres" "Metres ordered, without waste" "number" "required" "min=1" "step=any"}}{{input .D.F "waste_pct" "Allowance for waste in percent" "number" "min=0" "step=any"}}{{choose .D.F "machine_id" "Machine" .D.Opt.machine "required"}}{{input .D.F "due" "Runs on" "date" "required"}}
+</div><div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>
+{{end}}

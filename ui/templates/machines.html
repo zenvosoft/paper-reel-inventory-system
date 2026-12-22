@@ -1,0 +1,4 @@
+{{define "content"}}
+<div class="page-head"><h1>Machine list</h1><div class="actions"><a class="button" href="/machines/new">Add machine</a></div></div>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th class="num">Reel stands</th><th class="num">Widest reel mm</th><th></th></tr></thead><tbody>{{range .D.Rows}}<tr><td>{{.Code}}{{if not .Active}} {{badge "muted" "Not in use"}}{{end}}</td><td>{{.Name}}</td><td class="num">{{.Stands}}</td><td class="num">{{.MaxWidth}}</td><td><a href="/machines/{{.ID}}/edit">Edit</a></td></tr>{{else}}<tr><td colspan="5" class="empty">No machines yet.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+{{end}}
